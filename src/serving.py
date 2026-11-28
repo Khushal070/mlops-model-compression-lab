@@ -5,31 +5,16 @@ from .config import ROOT
 
 
 class TFLiteClassifier(mlflow.pyfunc.PythonModel):
-
     def load_context(self, context):
-        import tensorflow as tf
-
-        self._interpreter = tf.lite.Interpreter(model_path=context.artifacts["tflite_model"])
-        self._interpreter.allocate_tensors()
-        self._batch = None
+        self._model_path = context.artifacts["tflite_model"]
 
     def predict(self, context, model_input, params=None):
-        from .tflite_eval import prepare_input
+        from .tflite_eval import tflite_predict
 
         x = np.asarray(model_input, dtype=np.float32)
         if x.ndim == 3:
             x = x[np.newaxis]
-        interp = self._interpreter
-        inp = interp.get_input_details()[0]
-        if self._batch != len(x):
-            interp.resize_tensor_input(inp["index"], list(x.shape))
-            interp.allocate_tensors()
-            inp = interp.get_input_details()[0]
-            self._batch = len(x)
-        out = interp.get_output_details()[0]
-        interp.set_tensor(inp["index"], prepare_input(x, inp))
-        interp.invoke()
-        return np.argmax(interp.get_tensor(out["index"]), axis=1).astype(np.int64)
+        return tflite_predict(self._model_path, x).astype(np.int64)
 
 
 def log_and_register_champion(champion, params, sample_x):

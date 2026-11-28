@@ -15,9 +15,9 @@ def load_params(path=PARAMS_PATH):
 def apply_fast_mode(params):
     p = copy.deepcopy(params)
     p["data"].update({"val_size": 1000, "train_subset": 5000, "test_subset": 1000})
-    p["baseline"]["epochs"] = 1
+    p["baseline"]["epochs"] = 5
     p["qat"]["epochs"] = 1
-    p["pruning"]["epochs"] = 1
+    p["pruning"]["epochs"] = 2
     p["eval"].update({"latency_runs": 50, "latency_warmup": 5, "representative_samples": 50})
     p["mlflow"]["experiment"] += "-smoke"
     p["mlflow"]["registered_model"] += "-smoke"
@@ -57,4 +57,4 @@ def set_seed(seed):
 
     random.seed(seed)
     np.random.seed(seed)
-    tf.keras.utils.set_random_seed(seed)
+    tf.random.set_seed(seed)

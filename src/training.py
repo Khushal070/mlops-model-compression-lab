@@ -8,7 +8,6 @@ from .model import build_cnn
 
 
 class MLflowEpochLogger(tf.keras.callbacks.Callback):
-
     def on_epoch_end(self, epoch, logs=None):
         for key, value in (logs or {}).items():
             try:
@@ -76,7 +75,7 @@ def train_pruned(params, data, baseline, target_sparsity):
     end_step = steps_per_epoch * max(cfg["epochs"] - 1, 1)
     schedule = tfmot.sparsity.keras.PolynomialDecay(
         initial_sparsity=cfg["initial_sparsity"], final_sparsity=target_sparsity,
-        begin_step=0, end_step=end_step)
+        begin_step=0, end_step=end_step, frequency=min(100, max(1, end_step // 10)))
     pruned = tfmot.sparsity.keras.prune_low_magnitude(_fresh_copy(baseline),
                                                       pruning_schedule=schedule)
     _compile(pruned, cfg["lr"])
