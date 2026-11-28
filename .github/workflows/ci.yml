@@ -1,0 +1,20 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install light test dependencies
+        run: pip install "numpy<2" matplotlib PyYAML pytest
+      - name: Byte-compile every module
+        run: python -m compileall -q src tests run_pipeline.py predict.py
+      - name: Unit tests (gate rules, Pareto front, report generation)
+        run: pytest -q

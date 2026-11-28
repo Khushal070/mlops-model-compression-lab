@@ -1,0 +1,50 @@
+seed: 42
+
+data:
+  dataset: cifar10
+  val_size: 5000
+  train_subset: null
+  test_subset: null
+
+model:
+  filters: [32, 64, 128]
+  dropout: 0.25
+
+baseline:
+  epochs: 15
+  batch_size: 64
+  lr: 0.001
+  early_stopping_patience: 4
+
+qat:
+  epochs: 3
+  lr: 0.0001
+
+pruning:
+  epochs: 4
+  lr: 0.0001
+  initial_sparsity: 0.0
+  target_sparsities: [0.5, 0.8]
+
+eval:
+  accuracy_batch_size: 100
+  latency_runs: 300
+  latency_warmup: 20
+  latency_threads: 1
+  representative_samples: 200
+
+gate:
+  max_acc_drop_pts: 1.0
+  min_size_ratio: 2.0
+  min_speedup: 2.0
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: cifar10-model-compression
+  registered_model: cifar10-compressed-cnn
+  champion_alias: champion
+
+output:
+  artifacts_dir: artifacts
+  results_dir: results
+  update_readme: true
